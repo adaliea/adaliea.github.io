@@ -1,7 +1,6 @@
 import content from "@/generated/content.json";
 
 export const posts = content.posts;
-export const projects = content.projects;
 export const siteUrl = "https://adalie.me";
 // Atom IDs must never change, or feed readers show every post as new.
 export const feedIdBase = "https://dacubeking.com";

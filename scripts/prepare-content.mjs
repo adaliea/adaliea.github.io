@@ -1,7 +1,7 @@
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parsePage, parsePost } from "./content.mjs";
+import { parsePost } from "./content.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const posts = await Promise.all(
@@ -15,14 +15,7 @@ posts.sort((a, b) => b.date.localeCompare(a.date));
 await mkdir(path.join(root, "src/generated"), { recursive: true });
 await writeFile(
   path.join(root, "src/generated/content.json"),
-  `${JSON.stringify(
-    {
-      posts,
-      projects: parsePage(await readFile(path.join(root, "projects.md"), "utf8")),
-    },
-    null,
-    2,
-  )}\n`,
+  `${JSON.stringify({ posts }, null, 2)}\n`,
 );
 
 // Keep source images where existing posts expect them; only copy public assets.

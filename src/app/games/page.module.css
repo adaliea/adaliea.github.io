@@ -1,0 +1,735 @@
+/* Games: one long sheet of graph paper, with a shelf of game "books" that shrinks into a
+   sticky bar and follows along as you read. */
+
+.paper {
+  --paper: #fbfcfe;
+  --grid: #e1e9f5;
+  --margin-line: #f5a9b8;
+  --ink: #1f2a5c;
+  --text: #252a35;
+  --muted: #4c5263;
+  --hl-pink: rgb(245 169 184 / 0.7);
+  --hl-blue: rgb(91 206 250 / 0.5);
+  --tape: rgb(236 240 248 / 0.75);
+  --tape-edge: rgb(170 182 205 / 0.45);
+  --photo-border: #ffffff;
+  --shadow: 0 1px 2px rgb(30 40 70 / 0.12), 0 14px 34px -14px rgb(30 40 70 / 0.3);
+  --hand: var(--font-nb-caveat), "Caveat", cursive;
+  --note: var(--font-nb-indie), "Indie Flower", cursive;
+
+  /* Layout: one centered column; the pink margin rule sits just left of it. */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --col: min(76rem, 100% - 2 * var(--gutter));
+  --line-x: calc((100% - var(--col)) / 2 - min(1.75rem, var(--gutter) * 0.55));
+
+  /* Shelf heights: full size, and the bar it collapses into. */
+  --big: 310px;
+  --compact: 124px;
+  --s: 1;
+
+  color: var(--text);
+  overflow-x: clip;
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+  /* Run the paper down to the footer's rule instead of leaving the footer's top margin blank. */
+  margin-bottom: -4rem;
+}
+
+/* The paper and the shelf share a background pinned to the window, so the grid lines up. */
+.paper,
+.shelf {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--line-x) - 1px),
+      var(--margin-line) calc(var(--line-x) - 1px),
+      var(--margin-line) calc(var(--line-x) + 1px),
+      transparent calc(var(--line-x) + 1px)
+    ),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    auto,
+    24px 24px,
+    24px 24px;
+  background-attachment: fixed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .paper {
+    --paper: #14223a;
+    --grid: rgb(130 175 255 / 0.11);
+    --margin-line: rgb(245 169 184 / 0.5);
+    --ink: #dfe8ff;
+    --text: #e8ecf4;
+    --muted: #b8c1d4;
+    --hl-pink: rgb(245 169 184 / 0.42);
+    --hl-blue: rgb(91 206 250 / 0.3);
+    --tape: rgb(220 230 255 / 0.22);
+    --tape-edge: rgb(220 230 255 / 0.25);
+    --photo-border: #e9eef8;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -14px rgb(0 0 0 / 0.7);
+  }
+}
+
+.intro,
+.shelfInner,
+.entries,
+.signoff {
+  width: var(--col);
+  margin-inline: auto;
+}
+
+/* ---------- Title ---------- */
+
+.intro {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(3.25rem, 8vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Highlighter swipe, drawn once on load. */
+.titleMark {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.3em,
+    var(--hl-blue) 0.35em,
+    var(--hl-blue) calc(100% - 0.2em),
+    transparent calc(100% - 0.15em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.42em;
+  background-position: 0 82%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.12em;
+  animation: swipe 900ms 250ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes swipe {
+  from {
+    background-size: 0% 0.42em;
+  }
+}
+
+.lede {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+/* ---------- Shelf ---------- */
+
+.shelf {
+  --p: 0;
+  position: sticky;
+  top: calc(var(--compact) - var(--big));
+  z-index: 5;
+  height: var(--big);
+}
+
+/* A soft edge under the bar once it has collapsed. */
+.shelf::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 14px;
+  background: linear-gradient(rgb(20 30 60 / 0.14), transparent);
+  opacity: var(--p);
+  pointer-events: none;
+}
+
+.shelfInner {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+/* The shelf board, drawn in pen. */
+.shelfInner::after {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  bottom: 6px;
+  height: 7px;
+  border-top: 2.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 2px 6px 3px 2px;
+  transform: rotate(-0.15deg);
+}
+
+.books {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 13px 0.25rem;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(7px * var(--s));
+}
+
+.books li {
+  display: flex;
+}
+
+.book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--wb) * (1 - 0.42 * var(--p)) * var(--s) * 1px);
+  height: calc(var(--hb) * (1 - 0.64 * var(--p)) * var(--s) * 1px);
+  padding: calc((16px - 9px * var(--p)) * var(--s)) 0 calc(10px * var(--s));
+  border: 2px solid var(--ink);
+  border-bottom-width: 1px;
+  border-radius: 4px 5px 1px 1px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.16) 0,
+      transparent 20%,
+      transparent 78%,
+      rgb(0 0 0 / 0.25) 100%
+    ),
+    var(--book-bg);
+  color: var(--book-ink);
+  text-decoration: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.book:hover {
+  text-decoration: none;
+  transform: translateY(-5px);
+}
+
+.book[aria-current="true"] {
+  transform: translateY(-9px);
+}
+
+.books:has([aria-current="true"]) .book:not([aria-current="true"]) {
+  filter: saturate(0.6) brightness(0.88);
+  opacity: 0.8;
+}
+
+.book:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* A strip of washi tape across the top of each book. */
+.bookTape {
+  position: absolute;
+  top: calc(18px * var(--s) * (1 - 0.6 * var(--p)));
+  left: -4px;
+  right: -4px;
+  height: calc(9px * var(--s));
+  background: var(--book-accent);
+  opacity: 0.9;
+  transform: rotate(-4deg);
+}
+
+/* A paper label, written on by hand. */
+.bookLabel {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(18px * var(--s) * (1 - 0.6 * var(--p)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0.35em 0.15em;
+  background: #fbfcfe;
+  color: #1f2a5c;
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.2);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--hand);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.book[aria-current="true"] .bookLabel {
+  background: var(--book-accent);
+}
+
+.bookTitle,
+.bookShort {
+  font-size: calc((27px - 11px * var(--p)) * var(--s));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bookSubtitle {
+  font-size: calc(16px * var(--s));
+  white-space: nowrap;
+  opacity: calc(1 - var(--p) * 2.2);
+}
+
+/* Once collapsed, labels switch to short titles so they still fit. */
+.bookShort,
+.shelf[data-compact="true"] .bookSubtitle,
+.shelf[data-compact="true"] .bookTitle[data-short] {
+  display: none;
+}
+.shelf[data-compact="true"] .bookShort {
+  display: block;
+}
+
+.shelfHint {
+  margin: 0 0 4.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--note);
+  font-size: 1.25rem;
+  color: var(--ink);
+  transform: rotate(-2deg);
+  opacity: calc(1 - var(--p) * 2.5);
+}
+
+.shelf[data-compact="true"] .shelfHint {
+  display: none;
+}
+
+/* In the collapsed bar, the name of the game you're reading. */
+.nowReading {
+  margin: 0 0 1.4rem;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+  opacity: calc(var(--p) * 3 - 2);
+}
+
+.hintArrow {
+  width: 60px;
+  height: 30px;
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Entries ---------- */
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5rem, 10vw, 8rem);
+  padding-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+.entry {
+  scroll-margin-top: calc(var(--compact) + 0.5rem);
+}
+
+.entry[data-highlight="pink"] {
+  --hl: var(--hl-pink);
+}
+.entry[data-highlight="blue"] {
+  --hl: var(--hl-blue);
+}
+
+.entryText {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.entryBody {
+  max-width: 40rem;
+}
+
+.gameName {
+  margin: 0 0 0.75rem;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 5vw, 3.75rem);
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.nameMark {
+  background-image: linear-gradient(var(--hl), var(--hl));
+  background-repeat: no-repeat;
+  background-size: 100% 0.42em;
+  background-position: 0 88%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.description {
+  margin: 0.35rem 0 1.4rem;
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.facts {
+  margin: 0 0 1.4rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.facts dt {
+  font-family: var(--hand);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.facts dd {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.play {
+  margin: 0 0 0.5rem;
+}
+
+.playLink {
+  display: inline-block;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 1.85rem;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+  padding-bottom: 0.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 5 Q5 1 10 5 T20 5 T30 5 T40 5' fill='none' stroke='%23f08aa0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 20px 6px;
+  overflow-wrap: anywhere;
+}
+.playLink:hover {
+  text-decoration: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 5 Q5 1 10 5 T20 5 T30 5 T40 5' fill='none' stroke='%2346b4e6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.secondary {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 1.05rem;
+}
+
+.paper a:not(.playLink, .book) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--margin-line);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Screenshots ---------- */
+
+.wideShot,
+.phoneRow {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.phoneRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.figure {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  padding: var(--pad-top) 0 var(--pad-bottom);
+}
+
+.photo {
+  position: relative;
+  border: 6px solid var(--photo-border);
+  background: var(--photo-border);
+  box-shadow: var(--shadow);
+  transform: rotate(var(--tilt));
+}
+
+.figurePhone .photo {
+  border-radius: 6px;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Tape: across two corners of a wide shot, across the top of a phone screen. */
+.photo::before,
+.photo::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: clamp(4rem, 12%, 8rem);
+  height: 1.7rem;
+  background: var(--tape);
+  border-inline: 1px dashed var(--tape-edge);
+  backdrop-filter: blur(1px);
+}
+.photo::before {
+  top: -0.9rem;
+  left: -1.2rem;
+  transform: rotate(-32deg);
+}
+.photo::after {
+  bottom: -0.9rem;
+  right: -1.2rem;
+  transform: rotate(-30deg);
+}
+.figurePhone .photo::before {
+  width: clamp(3.5rem, 38%, 6.5rem);
+  left: 50%;
+  transform: translateX(-50%) rotate(2deg);
+}
+.figurePhone .photo::after {
+  display: none;
+}
+
+.arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.arrowHalo,
+.arrowInk {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.arrowHalo {
+  stroke: var(--paper);
+  stroke-width: 6px;
+  opacity: 0.9;
+}
+.arrowInk {
+  stroke: var(--ink);
+  stroke-width: 1.9px;
+}
+
+/* Notes sit in the band above or below the photo. */
+.note {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  width: max-content;
+  max-width: 30%;
+  transform: translateX(-50%);
+  font-family: var(--note);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+.figurePhone .note {
+  max-width: 96%;
+}
+.note[data-side="above"] {
+  align-items: flex-start;
+  rotate: -1.5deg;
+}
+.note[data-side="below"] {
+  align-items: flex-end;
+  rotate: 1.5deg;
+}
+.note[data-edge="start"] {
+  transform: translateX(-12%);
+  text-align: left;
+}
+.note[data-edge="end"] {
+  transform: translateX(-88%);
+  text-align: right;
+}
+
+/* On wide screens the notes are drawn around the photo; this list is for screen readers. */
+.noteList,
+.noteListPlain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.marker {
+  display: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.signoff {
+  margin-top: clamp(5rem, 10vw, 7rem);
+  font-family: var(--note);
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--ink);
+  transform: rotate(-1deg);
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 900px) {
+  .entryText {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .tagline {
+    max-width: 40rem;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Wide shots: notes move under the photo as a numbered list. */
+  .figureWide .stage {
+    padding: 0.75rem 0 0.5rem;
+  }
+  .figureWide .arrows,
+  .figureWide .note {
+    display: none;
+  }
+  .figureWide .marker {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    font-family: var(--hand);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: #1f2a5c;
+    background: #fff;
+    border: 2px solid #1f2a5c;
+    border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  }
+  .figureWide .noteList {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-top: 1.1rem;
+  }
+  .figureWide .noteList ol {
+    margin: 0;
+    padding-left: 1.6rem;
+    font-family: var(--note);
+    font-size: 1.15rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .figureWide .noteList li::marker {
+    font-family: var(--hand);
+    font-weight: 700;
+  }
+
+  /* Phone screens: swipe sideways through them. */
+  .phoneRow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, 20rem);
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Bleed to the window edges; percentages here are of the column's width. */
+    margin-inline: calc((100% - 100vw) / 2);
+    padding-inline: calc((100vw - 100%) / 2);
+    scroll-padding-inline: calc((100vw - 100%) / 2);
+    padding-bottom: 0.5rem;
+  }
+  .phoneRow > * {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .paper {
+    --big: 236px;
+    --compact: 100px;
+    --s: 0.76;
+  }
+  .shelfHint,
+  .nowReading {
+    display: none;
+  }
+  .lede,
+  .description {
+    font-size: 1.0625rem;
+  }
+  .facts div {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .note {
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleMark {
+    animation: none;
+  }
+  .book {
+    transition: none;
+  }
+}
