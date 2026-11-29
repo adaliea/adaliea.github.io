@@ -9,7 +9,6 @@ const links = [
   ["/games", "Games"],
   ["/reading", "Reading Log"],
   ["/archive", "Blog Archive"],
-  ["/blankfiller", "Blank Filler"],
 ];
 
 export function SiteHeader() {
