@@ -24,6 +24,8 @@
     "test:worker": "playwright test --config playwright.worker.config.ts"
   },
   "dependencies": {
+    "@braccato/core": "^1.22.0",
+    "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/dancing-script": "^5.3.0",
     "@fontsource-variable/noto-sans": "^5.3.0",
     "@fontsource/indie-flower": "^5.3.0",

@@ -3,7 +3,7 @@ import { posts, siteUrl } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...["/", "/projects", "/archive", "/reading", "/blankfiller"].map((path) => ({
+    ...["/", "/projects", "/games", "/archive", "/reading", "/blankfiller"].map((path) => ({
       url: `${siteUrl}${path}`,
     })),
     ...posts.map((post) => ({

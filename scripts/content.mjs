@@ -78,8 +78,3 @@ export function parsePost(filename, source) {
     hasNotes: html.includes('class="note"'),
   };
 }
-
-export function parsePage(source) {
-  const { data, content } = matter(source);
-  return { title: data.title, html: renderMarkdown(content) };
-}
