@@ -17,7 +17,6 @@ export default function ProjectsPage() {
     <article className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>My Programming Projects</h1>
-        <span className={styles.flag} aria-hidden="true" />
         <p className={styles.lede}>
           I’ve been programming for over a decade, starting with games{" "}
           <a href="https://scratch.mit.edu/users/vxa1527/">on Scratch</a>. These days I build web

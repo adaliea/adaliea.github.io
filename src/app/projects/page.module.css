@@ -18,26 +18,8 @@
   letter-spacing: -0.025em;
 }
 
-/* The only decoration on the page: the trans flag's stripes, set as a short rule. */
-.flag {
-  display: block;
-  width: 4.5rem;
-  height: 5px;
-  margin: 1rem 0 1.25rem;
-  border-radius: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--blue) 0 20%,
-    var(--pink) 20% 40%,
-    #ffffff 40% 60%,
-    var(--pink) 60% 80%,
-    var(--blue) 80%
-  );
-  box-shadow: 0 0 0 1px var(--border);
-}
-
 .lede {
-  margin: 0;
+  margin: 1rem 0 0;
   max-width: 40rem;
   font-size: 1.15rem;
   line-height: 1.7;
